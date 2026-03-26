@@ -1,0 +1,807 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NAMER Sales Alignment Lookup</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #F7F6F3;
+            min-height: 100vh;
+            padding: 16px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            overflow: hidden;
+            border: 1px solid #E8E5DF;
+        }
+
+        .header {
+            background: white;
+            color: #1a1a2e;
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid #E8E5DF;
+        }
+
+        .header h1 {
+            font-size: 1.5em;
+            margin-bottom: 6px;
+        }
+
+        .header p {
+            color: #4a4a5a;
+            font-size: 0.9em;
+        }
+
+        .search-section {
+            padding: 20px;
+            background: #F7F6F3;
+            border-bottom: 1px solid #E8E5DF;
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 200px;
+            padding: 8px 12px;
+            border: 1px solid #E8E5DF;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+            background: white;
+            color: #1a1a2e;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #2563eb;
+        }
+
+        .filters {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        select {
+            padding: 8px 12px;
+            border: 1px solid #E8E5DF;
+            border-radius: 6px;
+            font-size: 13px;
+            background: white;
+            cursor: pointer;
+            min-width: 140px;
+            color: #1a1a2e;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #2563eb;
+        }
+
+        .results-section {
+            padding: 20px;
+        }
+
+        .team-card {
+            background: white;
+            border: 1px solid #E8E5DF;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            overflow-x: auto;
+            overflow-y: hidden;
+        }
+
+        .team-content {
+            min-width: 900px;
+        }
+
+        .team-header {
+            padding: 14px 18px;
+            background: #F7F6F3;
+            border-bottom: 1px solid #E8E5DF;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .team-title {
+            font-size: 1.05em;
+            font-weight: 700;
+            color: #1a1a2e;
+            margin-right: auto;
+        }
+
+        .team-count {
+            background: #2563eb;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 10px;
+            font-size: 0.75em;
+            font-weight: 600;
+        }
+
+        .team-meta {
+            display: flex;
+            gap: 16px;
+            font-size: 0.8em;
+            color: #4a4a5a;
+        }
+
+        .team-meta-item {
+            display: flex;
+            gap: 6px;
+        }
+
+        .team-meta-label {
+            font-weight: 600;
+        }
+
+        .ae-list {
+            padding: 0;
+            margin: 0;
+            list-style: none;
+        }
+
+        .ae-list-header {
+            padding: 8px 18px;
+            border-bottom: 1px solid #E8E5DF;
+            display: grid;
+            grid-template-columns: 180px 1fr 160px 160px 160px;
+            gap: 16px;
+            font-size: 0.7em;
+            font-weight: 600;
+            color: #8a8a9a;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .ae-item {
+            padding: 12px 18px;
+            border-bottom: 1px solid #E8E5DF;
+            display: grid;
+            grid-template-columns: 180px 1fr 160px 160px 160px;
+            gap: 16px;
+            align-items: start;
+        }
+
+        .ae-item:last-child {
+            border-bottom: none;
+        }
+
+        .ae-item:hover {
+            background: #F7F6F3;
+        }
+
+        .ae-name-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .ae-name {
+            font-weight: 600;
+            color: #1a1a2e;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.9em;
+        }
+
+        .ae-name::before {
+            content: "•";
+            color: #2563eb;
+            font-size: 1.2em;
+            line-height: 1;
+        }
+
+        .coverage-indent {
+            margin-top: 2px;
+        }
+
+        .territory-name {
+            color: #1a1a2e;
+            font-family: 'SF Mono', 'Monaco', 'Courier New', monospace;
+            font-size: 0.8em;
+        }
+
+        .bdr-info {
+            font-size: 0.8em;
+            color: #4a4a5a;
+        }
+
+
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 10px;
+            font-size: 0.7em;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .badge-hunter {
+            background: #2563eb;
+            color: white;
+        }
+
+        .badge-farmer {
+            background: #0891b2;
+            color: white;
+        }
+
+        .badge-hybrid {
+            background: #7c3aed;
+            color: white;
+        }
+
+        .coverage-badge {
+            background: #fbbf24;
+            color: #1a1a2e;
+            font-size: 0.75em;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #8a8a9a;
+            background: white;
+            border: 1px solid #E8E5DF;
+            border-radius: 8px;
+        }
+
+        .empty-state svg {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 16px;
+            opacity: 0.5;
+            display: block;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 30px;
+            color: #4a4a5a;
+            background: white;
+            border: 1px solid #E8E5DF;
+            border-radius: 8px;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 8px;
+            }
+
+            .header h1 {
+                font-size: 1.3em;
+            }
+
+            .header {
+                padding: 16px;
+            }
+
+            .search-section {
+                padding: 16px;
+            }
+
+            .search-bar {
+                flex-direction: column;
+            }
+
+            .team-header {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 12px;
+            }
+
+            .team-meta {
+                flex-direction: column;
+                gap: 6px;
+            }
+
+            .results-section {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>NAMER Sales Alignment Lookup</h1>
+            <p>Find AE and BDR alignments across all teams</p>
+        </div>
+
+        <div class="search-section">
+            <div class="search-bar">
+                <input type="text" id="searchInput" class="search-input" placeholder="Search by name, territory, manager, or team...">
+            </div>
+            <div class="filters">
+                <select id="regionFilter">
+                    <option value="">All Regions</option>
+                </select>
+                <select id="segmentFilter">
+                    <option value="">All Segments</option>
+                </select>
+                <select id="dirTeamFilter">
+                    <option value="">All Dir Teams</option>
+                </select>
+                <select id="typeFilter">
+                    <option value="">All Types</option>
+                    <option value="Hunter">Hunter</option>
+                    <option value="Farmer">Farmer</option>
+                    <option value="Hybrid">Hybrid</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="results-section" id="resultsContainer">
+            <div class="loading">Loading data...</div>
+        </div>
+    </div>
+
+    <script>
+        const csvData = `Region,Market Segment,Dir Team (in SFDC),Mgr Team (in SFDC),Territory Name (for SFDC),Hunter / Farmer / Hybrid (Pod_Name__c),AE Name,AE User Role,Coverage?,Coverage AE,AE Manager,AE Manager User Role,New Business/Hybrid BDR,Expansion BDR,BDR Manager,AI AE Name,Coverage AI AE,AI Manager,CC AE Name,CC Manager
+AMER,Commercial,Com East,Com East 1,NAMER Com East Midwest / GL 4,Farmer,Claire Allard,AMER - Com AE East 1,FALSE,,Alexa Lamp,AMER - Com Mngr East 1,,Jorge Murillo,Ron Cohen,Stefano Guadagnino,,Alessandro Melotti,R34037,Gary Spero
+AMER,Commercial,Com East,Com East 1,NAMER Com East Midwest / GL 5,Farmer,Tyler Brundridge,AMER - Com AE East 1,FALSE,,Alexa Lamp,AMER - Com Mngr East 1,,Jorge Murillo,Ron Cohen,Stefano Guadagnino,,Alessandro Melotti,R34037,Gary Spero
+AMER,Commercial,Com East,Com East 1,NAMER Com East New York 2,Farmer,Andrew Kleinman,AMER - Com AE East 1,FALSE,,Alexa Lamp,AMER - Com Mngr East 1,,Jorge Murillo,Ron Cohen,Stefano Guadagnino,,Alessandro Melotti,R34037,Gary Spero
+AMER,Commercial,Com East,Com East 1,NAMER Com East New York 4,Farmer,,AMER - Com AE East 1,TRUE,Ty Johnson,Alexa Lamp,AMER - Com Mngr East 1,,Christian Chanter,Ron Cohen,Stefano Guadagnino,,Alessandro Melotti,R34037,Gary Spero
+AMER,Commercial,Com East,Com East 1,NAMER Com East New York 5,Farmer,Kate Nungesser,AMER - Com AE East 1,FALSE,,Alexa Lamp,AMER - Com Mngr East 1,,Christian Chanter,Ron Cohen,Stefano Guadagnino,,Alessandro Melotti,R34037,Gary Spero
+AMER,Commercial,Com East,Com East 1,NAMER Com East Retail 1,Farmer,Wenli Chiou,AMER - Com AE East 1,FALSE,,Alexa Lamp,AMER - Com Mngr East 1,,Jorge Murillo,Ron Cohen,Stefano Guadagnino,,Alessandro Melotti,R34037,Gary Spero
+AMER,Commercial,Com East,Com East 1,NAMER Com East Retail 3,Farmer,Matthew Worden,AMER - Com AE East 1,FALSE,,Alexa Lamp,AMER - Com Mngr East 1,,Christian Chanter,Ron Cohen,Stefano Guadagnino,,Alessandro Melotti,R34037,Gary Spero
+AMER,Commercial,Com East,Com East 1,NAMER Com East Southeast 1,Farmer,Cecily Smith,AMER - Com AE East 1,FALSE,,Alexa Lamp,AMER - Com Mngr East 1,,Christian Chanter,Ron Cohen,Stefano Guadagnino,,Alessandro Melotti,R34037,Gary Spero
+AMER,Commercial,Com East,Com East 1,NAMER Com East Southeast 4,Farmer,Ty Johnson,AMER - Com AE East 1,FALSE,,Alexa Lamp,AMER - Com Mngr East 1,,Christian Chanter,Ron Cohen,Stefano Guadagnino,,Alessandro Melotti,R34037,Gary Spero
+AMER,Commercial,Com East,Com East 1,NAMER Com East Technology 1,Farmer,Lisa McElvanna,AMER - Com AE East 1,FALSE,,Alexa Lamp,AMER - Com Mngr East 1,,Jorge Murillo,Ron Cohen,Stefano Guadagnino,,Alessandro Melotti,R34037,Gary Spero
+AMER,Commercial,Com East,Com East 1,NAMER Com East Media & Entertainment 1b,Farmer,Wenli Chiou,AMER - Com AE East 1,FALSE,,Alexa Lamp,AMER - Com Mngr East 1,,Jorge Murillo,Ron Cohen,Stefano Guadagnino,,Alessandro Melotti,R34037,Gary Spero
+AMER,Commercial,Com East,Com East 1,NAMER Com East Media & Entertainment 1d,Farmer,Cecily Smith,AMER - Com AE East 1,FALSE,,Alexa Lamp,AMER - Com Mngr East 1,,Jorge Murillo,Ron Cohen,Stefano Guadagnino,,Alessandro Melotti,R34037,Gary Spero
+AMER,Commercial,Com West,Com West 3,NAMER Com West Mountain Region 2,Farmer,Gianmichael Santimauro,AMER - Com AE West 3,FALSE,,Connor Rutledge,AMER - Com Mngr West 3,,Garrett Sontag,Ron Cohen,Will Mclaughlin,,Alessandro Melotti,R34038,Gary Spero
+AMER,Commercial,Com West,Com West 3,NAMER Com West Other Canadian Provinces 1,Farmer,Alex Le Pennec,AMER - Com AE West 3,TRUE,Shelby McNeely,Connor Rutledge,AMER - Com Mngr West 3,,Garrett Sontag,Ron Cohen,Will Mclaughlin,,Alessandro Melotti,R34038,Gary Spero
+AMER,Commercial,Com West,Com West 3,NAMER Com West Retail 4c,Farmer,Emily Wilson,AMER - Com AE West 3,FALSE,,Connor Rutledge,AMER - Com Mngr West 3,,Garrett Sontag,Ron Cohen,Will Mclaughlin,,Alessandro Melotti,R34038,Gary Spero
+AMER,Commercial,Com West,Com West 3,NAMER Com West Retail 4d,Farmer,Will Mennicken,AMER - Com AE West 3,FALSE,,Connor Rutledge,AMER - Com Mngr West 3,,Garrett Sontag,Ron Cohen,Will Mclaughlin,,Alessandro Melotti,R34038,Gary Spero
+AMER,Commercial,Com West,Com West 3,NAMER Com West SoCal 3,Farmer,Emily Wilson,AMER - Com AE West 3,FALSE,,Connor Rutledge,AMER - Com Mngr West 3,,Garrett Sontag,Ron Cohen,Will Mclaughlin,,Alessandro Melotti,R34038,Gary Spero
+AMER,Commercial,Com West,Com West 3,NAMER Com West SoCal 4,Farmer,Will Mennicken,AMER - Com AE West 3,FALSE,,Connor Rutledge,AMER - Com Mngr West 3,,Garrett Sontag,Ron Cohen,Will Mclaughlin,,Alessandro Melotti,R34038,Gary Spero
+AMER,Commercial,Com West,Com West 3,NAMER Com West SoCal 6,Farmer,Jack Jordan,AMER - Com AE West 3,FALSE,,Connor Rutledge,AMER - Com Mngr West 3,,Garrett Sontag,Ron Cohen,Will Mclaughlin,,Alessandro Melotti,R34038,Gary Spero
+AMER,Commercial,Com West,Com West 3,NAMER Com West Texas 1,Farmer,Brandon Gandolf,AMER - Com AE West 3,FALSE,,Connor Rutledge,AMER - Com Mngr West 3,,Garrett Sontag,Ron Cohen,Will Mclaughlin,,Alessandro Melotti,R34038,Gary Spero
+AMER,Commercial,Com West,Com West 3,NAMER Com West Texas 2,Farmer,Yaniv Barnett,AMER - Com AE West 3,FALSE,,Connor Rutledge,AMER - Com Mngr West 3,,Garrett Sontag,Ron Cohen,Will Mclaughlin,,Alessandro Melotti,R34038,Gary Spero
+AMER,Commercial,Com West,Com West 3,NAMER Com West Texas 3,Farmer,Shelby McNeely,AMER - Com AE West 3,FALSE,,Connor Rutledge,AMER - Com Mngr West 3,,Garrett Sontag,Ron Cohen,Will Mclaughlin,,Alessandro Melotti,R34038,Gary Spero
+AMER,Commercial,Com East,Com East 3,NAMER Com East New York 1,Farmer,Ryan Buske,AMER - Com AE East 2,FALSE,,Kevin Meilinger,AMER - Com Mngr East 3,,Jorge Murillo,Ron Cohen,TBH - NAMER Com 1,Stefano Guadagnino,Alessandro Melotti,R34037,Gary Spero
+AMER,Commercial,Com East,Com East 3,NAMER Com East Midwest / GL 2,Farmer,Simon Adam,AMER - Com AE East 3,FALSE,,Kevin Meilinger,AMER - Com Mngr East 3,,Jorge Murillo,Ron Cohen,TBH - NAMER Com 1,Stefano Guadagnino,Alessandro Melotti,R34037,Gary Spero
+AMER,Commercial,Com East,Com East 3,NAMER Com East Midwest / GL 3,Farmer,Katie Laughlin,AMER - Com AE East 3,FALSE,,Kevin Meilinger,AMER - Com Mngr East 3,,Jorge Murillo,Ron Cohen,TBH - NAMER Com 1,Stefano Guadagnino,Alessandro Melotti,R34037,Gary Spero
+AMER,Commercial,Com East,Com East 3,NAMER Com East Midwest / GL 6,Farmer,Lee Vlasak,AMER - Com AE East 3,FALSE,,Kevin Meilinger,AMER - Com Mngr East 3,,Jorge Murillo,Ron Cohen,TBH - NAMER Com 1,Stefano Guadagnino,Alessandro Melotti,R34037,Gary Spero
+AMER,Commercial,Com East,Com East 3,NAMER Com East Southeast 2,Farmer,Natalia Garcia,AMER - Com AE East 3,FALSE,,Kevin Meilinger,AMER - Com Mngr East 3,,Jorge Murillo,Ron Cohen,TBH - NAMER Com 1,Stefano Guadagnino,Alessandro Melotti,R34037,Gary Spero
+AMER,Commercial,Com East,Com East 3,NAMER Com East Southeast 3,Farmer,Will Calloway,AMER - Com AE East 3,FALSE,,Kevin Meilinger,AMER - Com Mngr East 3,,Jorge Murillo,Ron Cohen,TBH - NAMER Com 1,Stefano Guadagnino,Alessandro Melotti,R34037,Gary Spero
+AMER,Commercial,Com East,Com East 3,NAMER Com East Southeast 5,Farmer,Cameron Casey,AMER - Com AE East 3,FALSE,,Kevin Meilinger,AMER - Com Mngr East 3,,Jorge Murillo,Ron Cohen,TBH - NAMER Com 1,Stefano Guadagnino,Alessandro Melotti,R34037,Gary Spero
+AMER,Commercial,Com East,Com East 3,NAMER Com East Technology 2,Farmer,Elizabeth Marshall,AMER - Com AE East 3,FALSE,,Kevin Meilinger,AMER - Com Mngr East 3,,Jorge Murillo,Ron Cohen,TBH - NAMER Com 1,Stefano Guadagnino,Alessandro Melotti,R34037,Gary Spero
+AMER,Commercial,Com East,Com East 3,NAMER Com East Technology 3,Farmer,James Martins,AMER - Com AE East 3,FALSE,,Kevin Meilinger,AMER - Com Mngr East 3,,Jorge Murillo,Ron Cohen,TBH - NAMER Com 1,Stefano Guadagnino,Alessandro Melotti,R34037,Gary Spero
+AMER,Commercial,Com East,Com East 3,NAMER Com East Technology 4,Farmer,Caitlin McVaney,AMER - Com AE East 3,FALSE,,Kevin Meilinger,AMER - Com Mngr East 3,,Jorge Murillo,Ron Cohen,TBH - NAMER Com 1,Stefano Guadagnino,Alessandro Melotti,R34037,Gary Spero
+AMER,Commercial,Com West,Com West 2,NAMER Com West Mountain Region 3,Farmer,Jess Rivera,AMER - Com AE West 2,FALSE,,Mike McDonald,AMER - Com Mngr West 2,,Garrett Sontag,Ron Cohen,Will Mclaughlin,,Alessandro Melotti,R34038,Gary Spero
+AMER,Commercial,Com West,Com West 2,NAMER Com West Retail 3,Farmer,Arielle Caronna,AMER - Com AE West 2,FALSE,,Mike McDonald,AMER - Com Mngr West 2,,Garrett Sontag,Ron Cohen,Will Mclaughlin,,Alessandro Melotti,R34038,Gary Spero
+AMER,Commercial,Com East,Com East 4,NAMER Com East Atlantic Hunter 1,Hunter,Sean Brodersen,AMER - Com AE East 4,FALSE,,Cory Vegel,AMER - Com Mngr East 4,Wesley Wood,,Laci Heffler,Will Harris,,Alessandro Melotti,R34037,Gary Spero
+AMER,Commercial,Com East,Com East 4,NAMER Com East Atlantic Hunter 2,Hunter,Taylor Percy,AMER - Com AE East 4,FALSE,,Cory Vegel,AMER - Com Mngr East 4,Eris Zavala,,Laci Heffler,Will Harris,,Alessandro Melotti,R34037,Gary Spero
+AMER,Commercial,Com East,Com East 4,NAMER Com East Midwest Hunter 1,Hunter,Lynn Stepanenko,AMER - Com AE East 4,FALSE,,Cory Vegel,AMER - Com Mngr East 4,Andrew Harvey,,Laci Heffler,Will Harris,,Alessandro Melotti,R34037,Gary Spero
+AMER,Commercial,Com East,Com East 4,NAMER Com East Midwest Hunter 2,Hunter,Michael Kurth,AMER - Com AE East 4,FALSE,,Cory Vegel,AMER - Com Mngr East 4,Sean Templeton,,Laci Heffler,Will Harris,,Alessandro Melotti,R34037,Gary Spero
+AMER,Commercial,Com East,Com East 4,NAMER Com East Northeast Hunter 1,Hunter,Alan Yedid,AMER - Com AE East 4,FALSE,,Cory Vegel,AMER - Com Mngr East 4,Travis Scarangello,,Laci Heffler,Will Harris,,Alessandro Melotti,R34037,Gary Spero
+AMER,Commercial,Com East,Com East 4,NAMER Com East Northeast Hunter 2,Hunter,Cameron Labelle,AMER - Com AE East 4,FALSE,,Cory Vegel,AMER - Com Mngr East 4,Sean Templeton,,Laci Heffler,Will Harris,,Alessandro Melotti,R34037,Gary Spero
+AMER,Commercial,Com East,Com East 4,NAMER Com East Southeast Hunter 1,Hunter,Filipe Sarmento,AMER - Com AE East 4,FALSE,,Cory Vegel,AMER - Com Mngr East 4,Raul Carrillo,,Laci Heffler,Will Harris,,Alessandro Melotti,R34037,Gary Spero
+AMER,Commercial,Com East,Com East 4,NAMER Com East Southeast Hunter 2,Hunter,Cameron Chapman,AMER - Com AE East 4,FALSE,,Cory Vegel,AMER - Com Mngr East 4,Raul Carrillo,,Laci Heffler,Will Harris,,Alessandro Melotti,R34037,Gary Spero
+AMER,Commercial,Com West,Com West 2,NAMER Com West SoCal 2,Farmer,Murphy Fell,AMER - Com AE West 2,FALSE,,Mike McDonald,AMER - Com Mngr West 2,,Jonathan Breaux,Ron Cohen,Will Mclaughlin,,Alessandro Melotti,R34038,Gary Spero
+AMER,Commercial,Com West,Com West 2,NAMER Com West Technology 2,Farmer,Makenna McClaskey,AMER - Com AE West 2,FALSE,,Mike McDonald,AMER - Com Mngr West 2,,Jonathan Breaux,Ron Cohen,Will Mclaughlin,,Alessandro Melotti,R34038,Gary Spero
+AMER,Commercial,Com West,Com West 2,NAMER Com West Retail 4b,Farmer,Jess Rivera,AMER - Com AE West 2,FALSE,,Mike McDonald,AMER - Com Mngr West 2,,Garrett Sontag,Ron Cohen,Will Mclaughlin,,Alessandro Melotti,R34038,Gary Spero
+AMER,Commercial,Com West,Com West 1,NAMER Com West Mountain Region 1,Farmer,Ben Klein,AMER - Com AE West 1,FALSE,,Nick Walker,AMER - Com Mngr West 1,,Jonathan Breaux,Ron Cohen,Cooper Smart,,Alessandro Melotti,R34038,Gary Spero
+AMER,Commercial,Com West,Com West 1,NAMER Com West Other Canadian Provinces 2,Farmer,Alexander Coates,AMER - Com AE West 1,FALSE,,Nick Walker,AMER - Com Mngr West 1,,Jonathan Breaux,Ron Cohen,Cooper Smart,,Alessandro Melotti,R34038,Gary Spero
+AMER,Commercial,Com West,Com West 1,NAMER Com West Other Canadian Provinces 3,Farmer,Luke Haen,AMER - Com AE West 1,FALSE,,Nick Walker,AMER - Com Mngr West 1,,Jonathan Breaux,Ron Cohen,Cooper Smart,,Alessandro Melotti,R34038,Gary Spero
+AMER,Commercial,Com West,Com West 1,NAMER Com West Retail 1,Farmer,Kylie Diemer,AMER - Com AE West 1,FALSE,,Nick Walker,AMER - Com Mngr West 1,,Jonathan Breaux,Ron Cohen,Cooper Smart,,Alessandro Melotti,R34038,Gary Spero
+AMER,Commercial,Com West,Com West 1,NAMER Com West Retail 2,Farmer,Thomas Beasley,AMER - Com AE West 1,FALSE,,Nick Walker,AMER - Com Mngr West 1,,Jonathan Breaux,Ron Cohen,Cooper Smart,,Alessandro Melotti,R34038,Gary Spero
+AMER,Commercial,Com West,Com West 1,NAMER Com West SoCal 1,Farmer,Rachel Kaplan,AMER - Com AE West 1,FALSE,,Nick Walker,AMER - Com Mngr West 1,,Jonathan Breaux,Ron Cohen,Cooper Smart,,Alessandro Melotti,R34038,Gary Spero
+AMER,Commercial,Com West,Com West 2,NAMER Com West CA Hunter 1,Hunter,Amber Fonseca,AMER - Com AE West 2,FALSE,,Mike McDonald,AMER - Com Mngr West 2,Grace Hale,,Bailey Casares,Will Mclaughlin,,Alessandro Melotti,R34038,Gary Spero
+AMER,Commercial,Com West,Com West 2,NAMER Com West CA Hunter 2,Hunter,Samantha Modaro,AMER - Com AE West 2,FALSE,,Mike McDonald,AMER - Com Mngr West 2,Michael Harrington,,Bailey Casares,Will Mclaughlin,,Alessandro Melotti,R34038,Gary Spero
+AMER,Commercial,Com West,Com West 1,NAMER Com West SoCal 5,Farmer,Amanda Laghi,AMER - Com AE West 1,FALSE,,Nick Walker,AMER - Com Mngr West 1,,Jonathan Breaux,Ron Cohen,Cooper Smart,,Alessandro Melotti,R34038,Gary Spero
+AMER,Commercial,Com West,Com West 1,NAMER Com West Technology 1,Farmer,Michael Long,AMER - Com AE West 1,FALSE,,Nick Walker,AMER - Com Mngr West 1,,Jonathan Breaux,Ron Cohen,Cooper Smart,,Alessandro Melotti,R34038,Gary Spero
+AMER,Commercial,Com West,Com West 1,NAMER Com West Technology 3,Farmer,Sarah DeHaven,AMER - Com AE West 1,FALSE,,Nick Walker,AMER - Com Mngr West 1,,Jonathan Breaux,Ron Cohen,Cooper Smart,,Alessandro Melotti,R34038,Gary Spero
+AMER,Commercial,Com West,Com West 1,NAMER Com West Retail 4a,Farmer,Ben Klein,AMER - Com AE West 1,FALSE,,Nick Walker,AMER - Com Mngr West 1,,Jonathan Breaux,Ron Cohen,Cooper Smart,,Alessandro Melotti,R34038,Gary Spero
+AMER,Commercial,Com West,Com West 2,NAMER Com West TX Hunter 1,Hunter,Spencer Brown,AMER - Com AE West 2,FALSE,,Mike McDonald,AMER - Com Mngr West 2,Andrew Schwab,,Bailey Casares,Will Mclaughlin,,Alessandro Melotti,R34038,Gary Spero
+AMER,Commercial,Com West,Com West 2,NAMER Com West TX Hunter 2,Hunter,Adam McKenzie,AMER - Com AE West 2,FALSE,,Mike McDonald,AMER - Com Mngr West 2,Hayden Jones,,Bailey Casares,Will Mclaughlin,,Alessandro Melotti,R34038,Gary Spero
+AMER,Commercial,Com East,Com East 2,NAMER Com East Media & Entertainment 1a,Farmer,Tony Adams,AMER - Com AE East 2,FALSE,,Ryan Holmes,AMER - Com Mngr East 2,,Christian Chanter,Ron Cohen,Will Harris,,Alessandro Melotti,R34037,Gary Spero
+AMER,Commercial,Com East,Com East 1,NAMER Com East Media & Entertainment 1c,Farmer,Alyssa Luciani,AMER - Com AE East 2,FALSE,,Ryan Holmes,AMER - Com Mngr East 1,,Christian Chanter,Ron Cohen,Stefano Guadagnino,,Alessandro Melotti,R34037,Gary Spero
+AMER,Commercial,Com East,Com East 2,NAMER Com East Midwest / GL 1,Farmer,Tony Adams,AMER - Com AE East 2,FALSE,,Ryan Holmes,AMER - Com Mngr East 2,,Christian Chanter,Ron Cohen,Will Harris,,Alessandro Melotti,R34037,Gary Spero
+AMER,Commercial,Com East,Com East 2,NAMER Com East New England 1,Farmer,Tayler Donze,AMER - Com AE East 2,FALSE,,Ryan Holmes,AMER - Com Mngr East 2,,Christian Chanter,Ron Cohen,Will Harris,,Alessandro Melotti,R34037,Gary Spero
+AMER,Commercial,Com East,Com East 2,NAMER Com East New England 2,Farmer,Peter Vrabel,AMER - Com AE East 2,FALSE,,Ryan Holmes,AMER - Com Mngr East 2,,Christian Chanter,Ron Cohen,Will Harris,,Alessandro Melotti,R34037,Gary Spero
+AMER,Commercial,Com East,Com East 2,NAMER Com East New York 3,Farmer,Justin Wick,AMER - Com AE East 2,FALSE,,Ryan Holmes,AMER - Com Mngr East 2,,Christian Chanter,Ron Cohen,Will Harris,,Alessandro Melotti,R34037,Gary Spero
+AMER,Commercial,Com East,Com East 2,NAMER Com East New York 6,Farmer,LOA-Carly O'Hanlon,AMER - Com AE East 2,TRUE,Kurt Von Stetten,Ryan Holmes,AMER - Com Mngr East 2,,Christian Chanter,Ron Cohen,Will Harris,,Alessandro Melotti,R34037,Gary Spero
+AMER,Commercial,Com East,Com East 2,NAMER Com East New York 7,Farmer,Kurt Von Stetten,AMER - Com AE East 2,FALSE,,Ryan Holmes,AMER - Com Mngr East 2,,Christian Chanter,Ron Cohen,Will Harris,,Alessandro Melotti,R34037,Gary Spero
+AMER,Commercial,Com East,Com East 2,NAMER Com East New York 8,Farmer,Lauren Helm,AMER - Com AE East 2,FALSE,,Ryan Holmes,AMER - Com Mngr East 2,,Christian Chanter,Ron Cohen,Will Harris,,Alessandro Melotti,R34037,Gary Spero
+AMER,Commercial,Com East,Com East 2,NAMER Com East New York 9,Farmer,Ethan Gainsboro,AMER - Com AE East 2,FALSE,,Ryan Holmes,AMER - Com Mngr East 2,,Christian Chanter,Ron Cohen,Will Harris,,Alessandro Melotti,R34037,Gary Spero
+AMER,Commercial,Com East,Com East 2,NAMER Com East Retail 4,Farmer,Alyssa Luciani,AMER - Com AE East 2,FALSE,,Ryan Holmes,AMER - Com Mngr East 2,,Christian Chanter,Ron Cohen,Will Harris,,Alessandro Melotti,R34037,Gary Spero
+AMER,Commercial,Com East,Com East 2,NAMER Com East Retail 2,Farmer,LOA-Joe Gillen,AMER - Com AE East 3,TRUE,Peter Vrabel,Ryan Holmes,AMER - Com Mngr East 2,,Christian Chanter,Ron Cohen,Will Harris,,Alessandro Melotti,R34037,Gary Spero
+AMER,Enterprise,Ent East,Ent East 1,NAMER Ent East ChiCan Financial Services 1,Hybrid,Dave Anderson,AMER - Ent AE East 1,FALSE,,John Hibberd,AMER - Ent Mngr East 1,Molly Coffman,Julian McMillan,"Breanna Hanson, Ron Cohen ",R33236,Tony Pearson,Matt Marontate,Tracy Stuart,Gary Spero
+AMER,Enterprise,Ent East,Ent East 1,NAMER Ent East ChiCan Financial Services 2,Hybrid,Jon Engle,AMER - Ent AE East 1,FALSE,,John Hibberd,AMER - Ent Mngr East 1,Molly Coffman,Julian McMillan,"Breanna Hanson, Ron Cohen ",R33236,Tony Pearson,Matt Marontate,Tracy Stuart,Gary Spero
+AMER,Enterprise,Ent East,Ent East 1,NAMER Ent East ChiCan Financial Services 3,Hybrid,Erick Carlson,AMER - Ent AE East 1,FALSE,,John Hibberd,AMER - Ent Mngr East 1,Molly Coffman,Julian McMillan,"Breanna Hanson, Ron Cohen ",R33236,Tony Pearson,Matt Marontate,Tracy Stuart,Gary Spero
+AMER,Enterprise,Ent East,Ent East 1,NAMER Ent East ChiCan Financial Services 4,Hybrid,Michael Carusone,AMER - Ent AE East 1,FALSE,,John Hibberd,AMER - Ent Mngr East 1,Eleazar Dushimimana,Julian McMillan,"Breanna Hanson, Ron Cohen ",R33236,Tony Pearson,Matt Marontate,Tracy Stuart,Gary Spero
+AMER,Enterprise,Ent East,Ent East 1,NAMER Ent East ChiCan Geo 1,Hybrid,LOA - Caley Arnold,AMER - Ent AE East 1,TRUE,Dave Anderson,John Hibberd,AMER - Ent Mngr East 1,Eleazar Dushimimana,Julian McMillan,"Breanna Hanson, Ron Cohen ",R33236,Tony Pearson,Matt Marontate,Tracy Stuart,Gary Spero
+AMER,Enterprise,Ent East,Ent East 1,NAMER Ent East ChiCan Geo 2,Hybrid,,AMER - Ent AE East 1,TRUE,Michael Carusone,John Hibberd,AMER - Ent Mngr East 1,Meredyth Mason,Julian McMillan,"Breanna Hanson, Ron Cohen ",R33236,Tony Pearson,Matt Marontate,Tracy Stuart,Gary Spero
+AMER,Enterprise,Ent East,Ent East 1,NAMER Ent East ChiCan Geo 3,Hybrid,Melanie Teran,AMER - Ent AE East 1,FALSE,,John Hibberd,AMER - Ent Mngr East 1,Meredyth Mason,Julian McMillan,"Breanna Hanson, Ron Cohen ",R33236,Tony Pearson,Matt Marontate,Tracy Stuart,Gary Spero
+AMER,Enterprise,Ent East,Ent East 1,NAMER Ent East ChiCan Geo 4,Hybrid,Bridget Brown,AMER - Ent AE East 1,FALSE,,John Hibberd,AMER - Ent Mngr East 1,Meredyth Mason,Julian McMillan,"Breanna Hanson, Ron Cohen ",R33236,Tony Pearson,Matt Marontate,Tracy Stuart,Gary Spero
+AMER,Enterprise,Ent East,Ent East 1,"NAMER Ent East ChiCan Retail, Distribution & CPG 1",Hybrid,Suat Ozturk,AMER - Ent AE East 1,FALSE,,John Hibberd,AMER - Ent Mngr East 1,Lindsay Wolf,Julian McMillan,"Breanna Hanson, Ron Cohen ",R33236,Tony Pearson,Matt Marontate,Tracy Stuart,Gary Spero
+AMER,Enterprise,Ent East,Ent East 2,NAMER Ent East New England Financial Services 1,Hybrid,Caynen Wills,AMER - Ent AE East 2,FALSE,,Thomas Nagy,AMER - Ent Mngr East 2,Justin Brosnan,Aja Nichols,"Breanna Hanson, Ron Cohen ",TBH - NAMER ENT 1,Tony Pearson,Matt Marontate,Tracy Stuart,Gary Spero
+AMER,Enterprise,Ent East,Ent East 2,NAMER Ent East New England Geo 1,Hybrid,Kevin Hogan,AMER - Ent AE East 2,FALSE,,Thomas Nagy,AMER - Ent Mngr East 2,Molly Coffman,Aja Nichols,"Breanna Hanson, Ron Cohen ",TBH - NAMER ENT 1,Tony Pearson,Matt Marontate,Tracy Stuart,Gary Spero
+AMER,Enterprise,Ent East,Ent East 2,NAMER Ent East New England Geo 2,Hybrid,Randy Knight,AMER - Ent AE East 2,FALSE,,Thomas Nagy,AMER - Ent Mngr East 2,Meredyth Mason,Aja Nichols,"Breanna Hanson, Ron Cohen ",TBH - NAMER ENT 1,Tony Pearson,Matt Marontate,Tracy Stuart,Gary Spero
+AMER,Enterprise,Ent East,Ent East 2,NAMER Ent East New England Geo 3,Hybrid,Tim Zack,AMER - Ent AE East 2,FALSE,,Thomas Nagy,AMER - Ent Mngr East 2,Meredyth Mason,Aja Nichols,"Breanna Hanson, Ron Cohen ",TBH - NAMER ENT 1,Tony Pearson,Matt Marontate,Tracy Stuart,Gary Spero
+AMER,Enterprise,Ent East,Ent East 2,"NAMER Ent East New England Retail, Distribution & CPG 1",Hybrid,Tom Johnston,AMER - Ent AE East 2,FALSE,,Thomas Nagy,AMER - Ent Mngr East 2,Lindsay Wolf,Aja Nichols,"Breanna Hanson, Ron Cohen ",TBH - NAMER ENT 1,Tony Pearson,Matt Marontate,Tracy Stuart,Gary Spero
+AMER,Enterprise,Ent East,Ent East 2,"NAMER Ent East New England Retail, Distribution & CPG 2",Hybrid,,AMER - Ent AE East 2,TRUE,Jon Baney,TBH - Ent 1,AMER - Ent Mngr East 2,Molly Coffman,Aja Nichols,"Breanna Hanson, Ron Cohen ",Tony Pearson,,Matt Marontate,Tracy Stuart,Gary Spero
+AMER,Enterprise,Ent East,Ent East 2,NAMER Ent East New England Technology 3,Hybrid,Marisa Charlotte,AMER - Ent AE East 2,FALSE,,Thomas Nagy,AMER - Ent Mngr East 2,Eleazar Dushimimana,Aja Nichols,"Breanna Hanson, Ron Cohen ",TBH - NAMER ENT 1,Tony Pearson,Matt Marontate,Tracy Stuart,Gary Spero
+AMER,Enterprise,Ent East,Ent East 2,NAMER Ent East New England Technology 4,Hybrid,Angela Laginess,AMER - Ent AE East 2,FALSE,,Thomas Nagy,AMER - Ent Mngr East 2,Eleazar Dushimimana,Aja Nichols,"Breanna Hanson, Ron Cohen ",TBH - NAMER ENT 1,Tony Pearson,Matt Marontate,Tracy Stuart,Gary Spero
+AMER,Enterprise,Ent East,Ent East 2,NAMER Ent East New England Technology 5,Hybrid,Greg Schaefer,AMER - Ent AE East 2,FALSE,,Thomas Nagy,AMER - Ent Mngr East 2,Kennedy Gullatte,Aja Nichols,"Breanna Hanson, Ron Cohen ",TBH - NAMER ENT 1,Tony Pearson,Matt Marontate,Tracy Stuart,Gary Spero
+AMER,Enterprise,Ent East,Ent East 3,NAMER Ent East NYC Financial Services 1,Hybrid,Katie Bennett,AMER - Ent AE East 3,FALSE,,Evan Moore,AMER - Ent Mngr East 3,Justin Brosnan,Julian McMillan,"Breanna Hanson, Ron Cohen ",R33235,Ross Jesseau,Matt Marontate,Tracy Stuart,Gary Spero
+AMER,Enterprise,Ent East,Ent East 3,NAMER Ent East NYC Geo 1,Hybrid,Daniel Macias,AMER - Ent AE East 3,FALSE,,Evan Moore,AMER - Ent Mngr East 3,Meredyth Mason,Julian McMillan,"Breanna Hanson, Ron Cohen ",R33235,Ross Jesseau,Matt Marontate,Tracy Stuart,Gary Spero
+AMER,Enterprise,Ent East,Ent East 3,NAMER Ent East NYC Geo 2,Hybrid,Connor Peay,AMER - Ent AE East 3,FALSE,,Evan Moore,AMER - Ent Mngr East 3,Kennedy Gullatte,Julian McMillan,"Breanna Hanson, Ron Cohen ",R33235,Ross Jesseau,Matt Marontate,Tracy Stuart,Gary Spero
+AMER,Enterprise,Ent East,Ent East 3,NAMER Ent East NYC Media & Entertainment 1,Hybrid,Belen Martinez,AMER - Ent AE East 3,FALSE,,Evan Moore,AMER - Ent Mngr East 3,Kennedy Gullatte,Julian McMillan,"Breanna Hanson, Ron Cohen ",R33235,Ross Jesseau,Matt Marontate,Tracy Stuart,Gary Spero
+AMER,Enterprise,Ent East,Ent East 3,"NAMER Ent East NYC Retail, Distribution & CPG 1",Hybrid,Kaylin Carpenter,AMER - Ent AE East 3,FALSE,,Evan Moore,AMER - Ent Mngr East 3,Lindsay Wolf,Julian McMillan,"Breanna Hanson, Ron Cohen ",R33235,Ross Jesseau,Matt Marontate,Tracy Stuart,Gary Spero
+AMER,Enterprise,Ent East,Ent East 3,"NAMER Ent East NYC Retail, Distribution & CPG 2",Hybrid,Lisa Morgan,AMER - Ent AE East 3,FALSE,,Evan Moore,AMER - Ent Mngr East 3,Lindsay Wolf,Julian McMillan,"Breanna Hanson, Ron Cohen ",R33235,Ross Jesseau,Matt Marontate,Tracy Stuart,Gary Spero
+AMER,Enterprise,Ent East,Ent East 3,"NAMER Ent East NYC Retail, Distribution & CPG 3",Hybrid,Rebekah Trice,AMER - Ent AE East 3,FALSE,,Evan Moore,AMER - Ent Mngr East 3,Lindsay Wolf,Julian McMillan,"Breanna Hanson, Ron Cohen ",R33235,Ross Jesseau,Matt Marontate,Tracy Stuart,Gary Spero
+AMER,Enterprise,Ent East,Ent East 3,NAMER Ent East NYC Technology 4,Hybrid,William Schad,AMER - Ent AE East 3,FALSE,,Evan Moore,AMER - Ent Mngr East 3,Justin Brosnan,Julian McMillan,"Breanna Hanson, Ron Cohen ",R33235,Ross Jesseau,Matt Marontate,Tracy Stuart,Gary Spero
+AMER,Enterprise,Ent East,Ent East 4,NAMER Ent East Georgia Financial Services 1,Hybrid,,AMER - Ent AE East 4,TRUE,Addison Huff,TBH - Ent 1,AMER - Ent Mngr East 4,Molly Coffman,Aja Nichols,"Breanna Hanson, Ron Cohen ",Tony Pearson,,Matt Marontate,Tracy Stuart,Gary Spero
+AMER,Enterprise,Ent East,Ent East 4,NAMER Ent East Georgia Financial Services 2,Hybrid,Jon Baney,AMER - Ent AE East 4,FALSE,,TBH - Ent 1,AMER - Ent Mngr East 4,Meredyth Mason,Aja Nichols,"Breanna Hanson, Ron Cohen ",Tony Pearson,,Matt Marontate,Tracy Stuart,Gary Spero
+AMER,Enterprise,Ent East,Ent East 2,NAMER Ent East Georgia Geo 1,Hybrid,LOA-Chris Yates,AMER - Ent AE East 2,TRUE,Tim Zack,Thomas Nagy,AMER - Ent Mngr East 2,Kennedy Gullatte,Aja Nichols,"Breanna Hanson, Ron Cohen ",TBH - NAMER ENT 1,Tony Pearson,Matt Marontate,Tracy Stuart,Gary Spero
+AMER,Enterprise,Ent East,Ent East 4,NAMER Ent East Georgia Geo 2,Hybrid,Adam Gilenson,AMER - Ent AE East 4,FALSE,,TBH - Ent 1,AMER - Ent Mngr East 4,Justin Brosnan,Aja Nichols,"Breanna Hanson, Ron Cohen ",Tony Pearson,,Matt Marontate,Tracy Stuart,Gary Spero
+AMER,Enterprise,Ent East,Ent East 4,NAMER Ent East Georgia Geo 3,Hybrid,Addison Huff,AMER - Ent AE East 4,FALSE,,TBH - Ent 1,AMER - Ent Mngr East 4,Justin Brosnan,Aja Nichols,"Breanna Hanson, Ron Cohen ",Tony Pearson,,Matt Marontate,Tracy Stuart,Gary Spero
+AMER,Enterprise,Ent East,Ent East 4,NAMER Ent East Georgia Geo 4,Hybrid,Adam Toomey,AMER - Ent AE East 4,FALSE,,TBH - Ent 1,AMER - Ent Mngr East 4,Eleazar Dushimimana,Aja Nichols,"Breanna Hanson, Ron Cohen ",Tony Pearson,,Matt Marontate,Tracy Stuart,Gary Spero
+AMER,Enterprise,Ent East,Ent East 4,NAMER Ent East Georgia Geo 5,Hybrid,Mike Lauricella,AMER - Ent AE East 4,FALSE,,TBH - Ent 1,AMER - Ent Mngr East 4,Justin Brosnan,Aja Nichols,"Breanna Hanson, Ron Cohen ",Tony Pearson,,Matt Marontate,Tracy Stuart,Gary Spero
+AMER,Enterprise,Ent East,Ent East 4,NAMER Ent East Georgia Geo 6,Hybrid,Andrew Weisbarth,AMER - Ent AE East 4,FALSE,,TBH - Ent 1,AMER - Ent Mngr East 4,Kennedy Gullatte,Aja Nichols,"Breanna Hanson, Ron Cohen ",Tony Pearson,,Matt Marontate,Tracy Stuart,Gary Spero
+AMER,Enterprise,Ent West,Ent West 1,NAMER Ent West Calizona Financial Services 1,Hybrid,Oz Davis,AMER - Ent AE West 1,FALSE,,Kevin Donoher,AMER - Ent Mngr West 1,Andrew Martin,Avery Tisdale,"Omar Kadah, Ron Cohen ",Ross Jesseau,,Matt Marontate,Joseph Pratt,Gary Spero
+AMER,Enterprise,Ent West,Ent West 1,NAMER Ent West Calizona Geo 1,Hybrid,Kerry Heyman,AMER - Ent AE West 1,FALSE,,Kevin Donoher,AMER - Ent Mngr West 1,Will Richardson,Avery Tisdale,"Omar Kadah, Ron Cohen ",Ross Jesseau,,Matt Marontate,Joseph Pratt,Gary Spero
+AMER,Enterprise,Ent West,Ent West 1,NAMER Ent West Calizona Geo 2,Hybrid,Ken Hurley,AMER - Ent AE West 1,FALSE,,Kevin Donoher,AMER - Ent Mngr West 1,R33512,Avery Tisdale,"Omar Kadah, Ron Cohen ",Ross Jesseau,,Matt Marontate,Joseph Pratt,Gary Spero
+AMER,Enterprise,Ent West,Ent West 1,NAMER Ent West Calizona Geo 3,Hybrid,Janel Mayer,AMER - Ent AE West 1,FALSE,,Kevin Donoher,AMER - Ent Mngr West 1,Chelsea Nowell,Avery Tisdale,"Omar Kadah, Ron Cohen ",Ross Jesseau,,Matt Marontate,Joseph Pratt,Gary Spero
+AMER,Enterprise,Ent West,Ent West 1,NAMER Ent West Calizona Geo 4,Hybrid,Lily Tang,AMER - Ent AE West 1,FALSE,,Kevin Donoher,AMER - Ent Mngr West 1,Will Richardson,Avery Tisdale,"Omar Kadah, Ron Cohen ",Ross Jesseau,,Matt Marontate,Joseph Pratt,Gary Spero
+AMER,Enterprise,Ent West,Ent West 1,NAMER Ent West Calizona Media & Entertainment 1,Hybrid,Drew McAvoy,AMER - Ent AE West 1,FALSE,,Kevin Donoher,AMER - Ent Mngr West 1,Chelsea Nowell,Avery Tisdale,"Omar Kadah, Ron Cohen ",Ross Jesseau,,Matt Marontate,Joseph Pratt,Gary Spero
+AMER,Enterprise,Ent West,Ent West 1,NAMER Ent West Calizona Media & Entertainment 2,Hybrid,Nate Wolverton,AMER - Ent AE West 1,FALSE,,Kevin Donoher,AMER - Ent Mngr West 1,R33512,Avery Tisdale,"Omar Kadah, Ron Cohen ",Ross Jesseau,,Matt Marontate,Joseph Pratt,Gary Spero
+AMER,Enterprise,Ent West,Ent West 1,"NAMER Ent West Calizona Retail, Distribution & CPG 1",Hybrid,Simone Pavlovic,AMER - Ent AE West 1,FALSE,,Kevin Donoher,AMER - Ent Mngr West 1,Will Richardson,Avery Tisdale,"Omar Kadah, Ron Cohen ",Ross Jesseau,,Matt Marontate,Joseph Pratt,Gary Spero
+AMER,Enterprise,Ent West,Ent West 2,NAMER Ent West Rockies Financial Services 1,Hybrid,Jeff Buckman,AMER - Ent AE West 2,FALSE,,Michael Placido,AMER - Ent Mngr West 2,Andrew Martin,Avery Tisdale,"Omar Kadah, Ron Cohen ",Ross Jesseau,,Matt Marontate,Joseph Pratt,Gary Spero
+AMER,Enterprise,Ent West,Ent West 2,NAMER Ent West Rockies Geo 1,Hybrid,Tommy Appert,AMER - Ent AE West 2,FALSE,,Michael Placido,AMER - Ent Mngr West 2,Andrew Martin,Avery Tisdale,"Omar Kadah, Ron Cohen ",Ross Jesseau,,Matt Marontate,Joseph Pratt,Gary Spero
+AMER,Enterprise,Ent West,Ent West 2,NAMER Ent West Rockies Geo 2,Hybrid,Kristyn Connolly,AMER - Ent AE West 2,FALSE,,Michael Placido,AMER - Ent Mngr West 2,Chelsea Nowell,Avery Tisdale,"Omar Kadah, Ron Cohen ",Ross Jesseau,,Matt Marontate,Joseph Pratt,Gary Spero
+AMER,Enterprise,Ent West,Ent West 2,NAMER Ent West Rockies Geo 3,Hybrid,Nicole Long,AMER - Ent AE West 2,FALSE,,Michael Placido,AMER - Ent Mngr West 2,R33512,Avery Tisdale,"Omar Kadah, Ron Cohen ",Ross Jesseau,,Matt Marontate,Joseph Pratt,Gary Spero
+AMER,Enterprise,Ent West,Ent West 2,NAMER Ent West Rockies Geo 4,Hybrid,Brayden Rowley,AMER - Ent AE West 2,FALSE,,Michael Placido,AMER - Ent Mngr West 2,Will Richardson,Avery Tisdale,"Omar Kadah, Ron Cohen ",Ross Jesseau,,Matt Marontate,Joseph Pratt,Gary Spero
+AMER,Enterprise,Ent West,Ent West 2,NAMER Ent West Rockies Geo 5,Hybrid,Josh Rybak,AMER - Ent AE West 2,FALSE,,Michael Placido,AMER - Ent Mngr West 2,Andrew Martin,Avery Tisdale,"Omar Kadah, Ron Cohen ",Ross Jesseau,,Matt Marontate,Joseph Pratt,Gary Spero
+AMER,Enterprise,Ent West,Ent West 2,"NAMER Ent West Rockies Retail, Distribution & CPG 1",Hybrid,Tristan O'Neil,AMER - Ent AE West 2,FALSE,,Michael Placido,AMER - Ent Mngr West 2,Chelsea Nowell,Avery Tisdale,"Omar Kadah, Ron Cohen ",Ross Jesseau,,Matt Marontate,Joseph Pratt,Gary Spero
+AMER,Enterprise,Ent West,Ent West 2,NAMER Ent West Rockies Technology 2,Hybrid,Clare O'Dower,AMER - Ent AE West 2,FALSE,,Michael Placido,AMER - Ent Mngr West 2,R33512,Avery Tisdale,"Omar Kadah, Ron Cohen ",Ross Jesseau,,Matt Marontate,Joseph Pratt,Gary Spero
+AMER,Commercial,Norcal,Norcal 1,NAMER Com NorCal Geo 1,Farmer,Michelle Lee,AMER - NorCal AE 1,FALSE,,Miles Shanahan,AMER - Norcal Mngr 1,,Kieran Cronin,Ron Cohen,Jigar Jain,,Alessandro Melotti,Joseph Pratt,Gary Spero
+AMER,Commercial,Norcal,Norcal 1,NAMER Com NorCal Geo 2,Farmer,LOA-Mike Ametrano,AMER - NorCal AE 1,TRUE,Andy Selbo,Miles Shanahan,AMER - Norcal Mngr 1,,Kieran Cronin,Ron Cohen,Jigar Jain,,Alessandro Melotti,Joseph Pratt,Gary Spero
+AMER,Commercial,Norcal,Norcal 1,NAMER Com NorCal Geo 3,Farmer,Eli Purpura-Pontoniere,AMER - NorCal AE 1,FALSE,,Miles Shanahan,AMER - Norcal Mngr 1,,Kieran Cronin,Ron Cohen,Jigar Jain,,Alessandro Melotti,Joseph Pratt,Gary Spero
+AMER,Commercial,Norcal,Norcal 1,NAMER Com NorCal Geo 4,Farmer,Eve Becerra,AMER - NorCal AE 1,FALSE,,Miles Shanahan,AMER - Norcal Mngr 1,,Kieran Cronin,Ron Cohen,Jigar Jain,,Alessandro Melotti,Joseph Pratt,Gary Spero
+AMER,Commercial,Norcal,Norcal 1,NAMER Com NorCal Retail 1,Farmer,Collin Parsons,AMER - NorCal AE 1,FALSE,,Miles Shanahan,AMER - Norcal Mngr 1,,Kieran Cronin,Ron Cohen,Jigar Jain,,Alessandro Melotti,Joseph Pratt,Gary Spero
+AMER,Commercial,Norcal,Norcal 1,NAMER Com NorCal Technology 1,Farmer,Matt Hanson,AMER - NorCal AE 1,FALSE,,Miles Shanahan,AMER - Norcal Mngr 1,,Kieran Cronin,Ron Cohen,Jigar Jain,,Alessandro Melotti,Joseph Pratt,Gary Spero
+AMER,Commercial,Norcal,Norcal 1,NAMER Com NorCal Technology 2,Farmer,Andy Selbo,AMER - NorCal AE 1,FALSE,,Miles Shanahan,AMER - Norcal Mngr 1,,Kieran Cronin,Ron Cohen,Jigar Jain,,Alessandro Melotti,Joseph Pratt,Gary Spero
+AMER,Commercial,Norcal,Norcal 2,NAMER Com NorCal Financial Services 1,Farmer,Trevor Ring,AMER - Com NorCal AE 2,FALSE,,Stephanie Seitz,AMER - Norcal Mngr 2,,Kieran Cronin,Ron Cohen,R33488,Jigar Jain,Alessandro Melotti,Joseph Pratt,Gary Spero
+AMER,Commercial,Norcal,Norcal 2,NAMER Com NorCal Technology 3,Farmer,Cole Griffin,AMER - Com NorCal AE 2,FALSE,,Stephanie Seitz,AMER - Norcal Mngr 2,,Kieran Cronin,Ron Cohen,R33488,Jigar Jain,Alessandro Melotti,Joseph Pratt,Gary Spero
+AMER,Enterprise,Norcal,Norcal 2,NAMER Ent NorCal Geo 1,Hybrid,Christopher Cunha,AMER - Ent NorCal AE 2,FALSE,,Stephanie Seitz,AMER - Norcal Mngr 2,Kaitlyn Shields,Shane McLendon,"Omar Kadah, Ron Cohen ",R33488,Jigar Jain,Alessandro Melotti,Joseph Pratt,Gary Spero
+AMER,Enterprise,Norcal,Norcal 2,NAMER Ent NorCal Technology 1,Hybrid,Steve Slattery,AMER - Ent NorCal AE 2,FALSE,,Stephanie Seitz,AMER - Norcal Mngr 2,R33828,Shane McLendon,"Omar Kadah, Ron Cohen ",R33488,Jigar Jain,Alessandro Melotti,Joseph Pratt,Gary Spero
+AMER,Enterprise,Norcal,Norcal 2,NAMER Ent NorCal Technology 2,Hybrid,LOA-Jay Jackson,AMER - Ent NorCal AE 2,TRUE,Christopher Cunha,Stephanie Seitz,AMER - Norcal Mngr 2,Kaitlyn Shields,Shane McLendon,"Omar Kadah, Ron Cohen ",R33488,Jigar Jain,Alessandro Melotti,Joseph Pratt,Gary Spero
+AMER,Commercial,Norcal,Norcal 2,NAMER NorCal Com Hunter 1,Hunter,Taylor Robinson,AMER - Com NorCal AE 2,FALSE,,Stephanie Seitz,AMER - Norcal Mngr 2,Julianna Salah,,Bailey Casares,R33488,Jigar Jain,Alessandro Melotti,Joseph Pratt,Gary Spero
+AMER,Commercial,Norcal,Norcal 2,NAMER NorCal Com Hunter 2,Hunter,Guy Koelewijn,AMER - Com NorCal AE 2,FALSE,,Stephanie Seitz,AMER - Norcal Mngr 2,Zach Schmidt,,Bailey Casares,R33488,Jigar Jain,Alessandro Melotti,Joseph Pratt,Gary Spero
+AMER,Enterprise,Norcal,Norcal 3,NAMER Ent NorCal Geo 2,Hybrid,,AMER - NorCal AE 3,TRUE,Andrew Burrell,TBH - NorCal FLM,AMER - Mngr Norcal 3,R33828,Shane McLendon,"Omar Kadah, Ron Cohen ",TBH - Norcal 1,Will Mclaughlin,Alessandro Melotti,Joseph Pratt,Gary Spero
+AMER,Enterprise,Norcal,Norcal 3,NAMER Ent NorCal Geo 3,Hybrid,Jason Tan,AMER - NorCal AE 3,FALSE,,TBH - NorCal FLM,AMER - Mngr Norcal 3,R33828,Shane McLendon,"Omar Kadah, Ron Cohen ",TBH - Norcal 1,Will Mclaughlin,Alessandro Melotti,Joseph Pratt,Gary Spero
+AMER,Enterprise,Norcal,Norcal 3,NAMER Ent NorCal Geo 4,Hybrid,Ryan Soucy,AMER - NorCal AE 3,FALSE,,TBH - NorCal FLM,AMER - Mngr Norcal 3,Kaitlyn Shields,Shane McLendon,"Omar Kadah, Ron Cohen ",TBH - Norcal 1,Will Mclaughlin,Alessandro Melotti,Joseph Pratt,Gary Spero
+AMER,Enterprise,Norcal,Norcal 3,NAMER Ent NorCal Geo 5,Hybrid,Robert Compitello,AMER - NorCal AE 3,FALSE,,TBH - NorCal FLM,AMER - Mngr Norcal 3,R33828,Shane McLendon,"Omar Kadah, Ron Cohen ",TBH - Norcal 1,Will Mclaughlin,Alessandro Melotti,Joseph Pratt,Gary Spero
+AMER,Enterprise,Norcal,Norcal 3,NAMER Ent NorCal Geo 6,Hybrid,Andrew Burrell,AMER - NorCal AE 3,FALSE,,TBH - NorCal FLM,AMER - Mngr Norcal 3,Kaitlyn Shields,Shane McLendon,"Omar Kadah, Ron Cohen ",TBH - Norcal 1,Will Mclaughlin,Alessandro Melotti,Joseph Pratt,Gary Spero
+AMER,Enterprise,Norcal,Norcal 3,NAMER Ent NorCal Retail 1,Hybrid,Lubna Daimee,AMER - NorCal AE 3,FALSE,,TBH - NorCal FLM,AMER - Mngr Norcal 3,Kaitlyn Shields,Shane McLendon,"Omar Kadah, Ron Cohen ",TBH - Norcal 1,Will Mclaughlin,Alessandro Melotti,Joseph Pratt,Gary Spero
+AMER,Enterprise,Norcal,Norcal 3,NAMER Ent NorCal Technology 3,Hybrid,Hedieh Doffo,AMER - NorCal AE 3,FALSE,,TBH - NorCal FLM,AMER - Mngr Norcal 3,R33828,Shane McLendon,"Omar Kadah, Ron Cohen ",TBH - Norcal 1,Will Mclaughlin,Alessandro Melotti,Joseph Pratt,Gary Spero
+AMER,Public Sector,AMER PubSec,PubSec 1,NAMER Pubsec 1,Hybrid,Claire Blossom,AMER - Com AE Pubsec 1,FALSE,,Kurt Jansen,AMER - Com Mngr Pubsec 1,Aleks Nussen,None,Nicole Toboni,Kunal Yajnik,,Matt Marontate,Joseph Pratt,Gary Spero
+AMER,Public Sector,AMER PubSec,PubSec 1,NAMER Pubsec 2,Hybrid,Lee Rowland,AMER - Com AE Pubsec 1,FALSE,,Kurt Jansen,AMER - Com Mngr Pubsec 1,Philip Sanders,None,Nicole Toboni,LOA - Alex Pilnik,Kunal Yajnik,Matt Marontate,Tracy Stuart,Gary Spero
+AMER,Public Sector,AMER PubSec,PubSec 1,NAMER Pubsec 3,Hybrid,Jay Chain,AMER - Com AE Pubsec 1,FALSE,,Kurt Jansen,AMER - Com Mngr Pubsec 1,Philip Sanders,None,Nicole Toboni,LOA - Alex Pilnik,Kunal Yajnik,Matt Marontate,Tracy Stuart,Gary Spero
+AMER,Public Sector,AMER PubSec,PubSec 1,NAMER Pubsec 4,Hybrid,Loana Tietjen,AMER - Com AE Pubsec 1,FALSE,,Kurt Jansen,AMER - Com Mngr Pubsec 1,Aleks Nussen,None,Nicole Toboni,Kunal Yajnik,,Matt Marontate,Joseph Pratt,Gary Spero
+AMER,Public Sector,AMER PubSec,PubSec 1,NAMER Pubsec 5,Hybrid,Kyle Hensley,AMER - Com AE Pubsec 1,FALSE,,Kurt Jansen,AMER - Com Mngr Pubsec 1,Ethan Braff,None,Nicole Toboni,Kunal Yajnik,,Matt Marontate,Tracy Stuart,Gary Spero
+AMER,Public Sector,AMER PubSec,PubSec 1,NAMER Pubsec 6,Hybrid,Taylor Ostrowski,AMER - Com AE Pubsec 1,FALSE,,Kurt Jansen,AMER - Com Mngr Pubsec 1,Aleks Nussen,None,Nicole Toboni,Kunal Yajnik,,Matt Marontate,Tracy Stuart,Gary Spero
+AMER,Public Sector,AMER PubSec,PubSec 1,NAMER Pubsec 7,Hybrid,Martin Moody,AMER - Com AE Pubsec 1,FALSE,,Kurt Jansen,AMER - Com Mngr Pubsec 1,Philip Sanders,None,Nicole Toboni,LOA - Alex Pilnik,Kunal Yajnik,Matt Marontate,Joseph Pratt,Gary Spero
+AMER,Public Sector,AMER PubSec,PubSec 1,NAMER Pubsec 8,Hybrid,R33428,AMER - Com AE Pubsec 1,TRUE,Loana Tietjen,Kurt Jansen,AMER - Com Mngr Pubsec 1,Aleks Nussen,None,Nicole Toboni,LOA - Alex Pilnik,Kunal Yajnik,Matt Marontate,Joseph Pratt,Gary Spero
+AMER,Public Sector,AMER PubSec,PubSec 1,NAMER Pubsec Federal 1,Hybrid,Kevin Steward,AMER - Com AE Pubsec 1,FALSE,,Kurt Jansen,AMER - Com Mngr Pubsec 1,Ethan Braff,None,Nicole Toboni,Kunal Yajnik,,Matt Marontate,Tracy Stuart,Gary Spero
+AMER,Public Sector,AMER PubSec,PubSec 1,NAMER Pubsec Federal 2,Hybrid,Tommy Keeffe,AMER - Com AE Pubsec 1,FALSE,,Kurt Jansen,AMER - Com Mngr Pubsec 1,Ethan Braff,None,Nicole Toboni,LOA - Alex Pilnik,Kunal Yajnik,Matt Marontate,Joseph Pratt,Gary Spero
+AMER,Strategic,AMER Strategic,Strategic East,NAMER Strategic 1,Hybrid,Michael Horan,AMER - Strategic AE East,FALSE,,Bobby Durbin,AMER - RVP Strategic Accounts,Zach Chaffin,None,Omar Kadah,LOA - Alex Pilnik,Kunal Yajnik,Matt Marontate,Tracy Stuart,Gary Spero
+AMER,Strategic,AMER Strategic,Strategic East,NAMER Strategic 2,Hybrid,Leandro Olivier,AMER - Strategic AE East,FALSE,,Bobby Durbin,AMER - RVP Strategic Accounts,Zach Chaffin,None,Omar Kadah,LOA - Alex Pilnik,Kunal Yajnik,Matt Marontate,Tracy Stuart,Gary Spero
+AMER,Strategic,AMER Strategic,Strategic East,NAMER Strategic 4,Hybrid,Paul Bernier,AMER - Strategic AE East,FALSE,,Bobby Durbin,AMER - RVP Strategic Accounts,Zach Chaffin,None,Omar Kadah,LOA - Alex Pilnik,Kunal Yajnik,Matt Marontate,Tracy Stuart,Gary Spero
+AMER,Strategic,AMER Strategic,Strategic East,NAMER Strategic 8,Hybrid,Brad Cotton,AMER - Strategic AE East,FALSE,,Bobby Durbin,AMER - RVP Strategic Accounts,Zach Chaffin,None,Omar Kadah,LOA - Alex Pilnik,Kunal Yajnik,Matt Marontate,Tracy Stuart,Gary Spero
+AMER,Strategic,AMER Strategic,Strategic West,NAMER Strategic 10,Hybrid,Peter Topa,AMER - Strategic AE West,FALSE,,Dinah Zafar,AMER - Strategic Mngr West,Zach Chaffin,None,Omar Kadah,Kunal Yajnik,,Matt Marontate,Joseph Pratt,Gary Spero
+AMER,Strategic,AMER Strategic,Strategic West,NAMER Strategic 11,Hybrid,R32139,AMER - Strategic AE West,TRUE,Christopher Leber,Dinah Zafar,AMER - Strategic Mngr West,Zach Chaffin,None,Omar Kadah,Kunal Yajnik,,Matt Marontate,Joseph Pratt,Gary Spero
+AMER,Strategic,AMER Strategic,Strategic West,NAMER Strategic 3,Hybrid,,AMER - Strategic AE West,TRUE,David Bateman,Dinah Zafar,AMER - Strategic Mngr West,Zach Chaffin,None,Omar Kadah,Kunal Yajnik,,Matt Marontate,Joseph Pratt,Gary Spero
+AMER,Strategic,AMER Strategic,Strategic West,NAMER Strategic 5,Hybrid,Alex Van Divner,AMER - Strategic AE West,FALSE,,Dinah Zafar,AMER - Strategic Mngr West,Zach Chaffin,None,Omar Kadah,Kunal Yajnik,,Matt Marontate,Joseph Pratt,Gary Spero
+AMER,Strategic,AMER Strategic,Strategic West,NAMER Strategic 6,Hybrid,Christopher Leber,AMER - Strategic AE West,FALSE,,Dinah Zafar,AMER - Strategic Mngr West,Zach Chaffin,None,Omar Kadah,Kunal Yajnik,,Matt Marontate,Joseph Pratt,Gary Spero
+AMER,Strategic,AMER Strategic,Strategic West,NAMER Strategic 7,Hybrid,TBH 13 (Christina Backfill) -,AMER - Strategic AE West,TRUE,Alex Van Divner,Dinah Zafar,AMER - Strategic Mngr West,Zach Chaffin,None,Omar Kadah,Kunal Yajnik,,Matt Marontate,Joseph Pratt,Gary Spero
+AMER,Strategic,AMER Strategic,Strategic West,NAMER Strategic 9,Hybrid,David Bateman,AMER - Strategic AE West,FALSE,,Dinah Zafar,AMER - Strategic Mngr West,Zach Chaffin,None,Omar Kadah,Kunal Yajnik,,Matt Marontate,Joseph Pratt,Gary Spero
+AMER,SMB,NAE,NAE Central,"NAMER SMB NAE Central AR, LA, KS, ND, NE, OK, SD",Hunter,Jason Taylor,AMER - SMB AE NAE Central,FALSE,,Lauren O'Connor,AMER - SMB Mngr NAE Central,Daniel Kellogg,,Amanda Murrell,Sebastian Atwood,,Joey Fargiorgio,Alex Gish,Gary Spero
+AMER,SMB,NAE,NAE Central,NAMER SMB NAE Central AZ,Hunter,Bailey Soliz,AMER - SMB AE NAE Central,FALSE,,Lauren O'Connor,AMER - SMB Mngr NAE Central,Harrison Douglas,,Amanda Murrell,Sebastian Atwood,,Joey Fargiorgio,Alex Gish,Gary Spero
+AMER,SMB,NAE,NAE Central,"NAMER SMB NAE Central CO, MT, WY",Hunter,Pierce Lundt,AMER - SMB AE NAE Central,FALSE,,Lauren O'Connor,AMER - SMB Mngr NAE Central,Harrison Douglas,,Amanda Murrell,Sebastian Atwood,,Joey Fargiorgio,Alex Gish,Gary Spero
+AMER,SMB,NAE,NAE Central,"NAMER SMB NAE Central DC, KY, MD, TN",Hunter,Tyler Solis,AMER - SMB AE NAE Central,FALSE,,Lauren O'Connor,AMER - SMB Mngr NAE Central,Gregoire Doyon,,Amanda Murrell,Sebastian Atwood,,Joey Fargiorgio,Alex Gish,Gary Spero
+AMER,SMB,NAE,NAE Central,"NAMER SMB NAE Central IA, MN, MO, WI",Hunter,Spencer Van Deurzen,AMER - SMB AE NAE Central,FALSE,,Lauren O'Connor,AMER - SMB Mngr NAE Central,Margaux Kelly,,Amanda Murrell,Sebastian Atwood,,Joey Fargiorgio,Alex Gish,Gary Spero
+AMER,SMB,NAE,NAE Central,"NAMER SMB NAE Central ID, NV, UT",Hunter,Danielle Lin,AMER - SMB AE NAE Central,FALSE,,Lauren O'Connor,AMER - SMB Mngr NAE Central,Harrison Douglas,,Amanda Murrell,Sebastian Atwood,,Joey Fargiorgio,Alex Gish,Gary Spero
+AMER,SMB,NAE,NAE Central,NAMER SMB NAE Central IL,Hunter,Ben Sisler,AMER - SMB AE NAE Central,FALSE,,Lauren O'Connor,AMER - SMB Mngr NAE Central,Margaux Kelly,,Amanda Murrell,Sebastian Atwood,,Joey Fargiorgio,Alex Gish,Gary Spero
+AMER,SMB,NAE,NAE Central,"NAMER SMB NAE Central IN, MI, OH",Hunter,Jeremy Pelton,AMER - SMB AE NAE Central,FALSE,,Lauren O'Connor,AMER - SMB Mngr NAE Central,Sam Salomon,,Amanda Murrell,Sebastian Atwood,,Joey Fargiorgio,Alex Gish,Gary Spero
+AMER,SMB,NAE,NAE Central,"NAMER SMB NAE Central NM, TX 1",Hunter,Christian Caicedo,AMER - SMB AE NAE Central,FALSE,,Lauren O'Connor,AMER - SMB Mngr NAE Central,Zeke Cirilli,,Amanda Murrell,Sebastian Atwood,,Joey Fargiorgio,Alex Gish,Gary Spero
+AMER,SMB,NAE,NAE Central,"NAMER SMB NAE Central NM, TX 2",Hunter,Gerard Shillow,AMER - SMB AE NAE Central,FALSE,,Lauren O'Connor,AMER - SMB Mngr NAE Central,Zeke Cirilli,,Amanda Murrell,Sebastian Atwood,,Joey Fargiorgio,Alex Gish,Gary Spero
+AMER,SMB,NAE,NAE Central,"NAMER SMB NAE Central NM, TX 3",Hunter,Noe Garcia,AMER - SMB AE NAE Central,FALSE,,Lauren O'Connor,AMER - SMB Mngr NAE Central,Zeke Cirilli,,Amanda Murrell,Sebastian Atwood,,Joey Fargiorgio,Alex Gish,Gary Spero
+AMER,SMB,NAE,NAE East,"NAMER SMB NAE East AL, GA, MS, SC",Hunter,Alex Gomez,AMER - SMB NAE East,FALSE,,TBH - NAE East,AMER - SMB Mngr NAE East,Jake Ebbert,,Amanda Murrell,Iseult McMahon,,Joey Fargiorgio,Alex Gish,Gary Spero
+AMER,SMB,NAE,NAE East,NAMER SMB NAE East Canada,Hunter,Paolo Cannizzaro,AMER - SMB NAE East,FALSE,,TBH - NAE East,AMER - SMB Mngr NAE East,Gregoire Doyon,,Amanda Murrell,Iseult McMahon,,Joey Fargiorgio,Alex Gish,Gary Spero
+AMER,SMB,NAE,NAE East,"NAMER SMB NAE East DE, NJ",Hunter,Colby Edgmon,AMER - SMB NAE East,FALSE,,TBH - NAE East,AMER - SMB Mngr NAE East,Daniel Kellogg,,Amanda Murrell,Iseult McMahon,,Joey Fargiorgio,Alex Gish,Gary Spero
+AMER,SMB,NAE,NAE East,NAMER SMB NAE East FL 1,Hunter,Cesar Garza,AMER - SMB NAE East,FALSE,,TBH - NAE East,AMER - SMB Mngr NAE East,Margaux Kelly,,Amanda Murrell,Iseult McMahon,,Joey Fargiorgio,Alex Gish,Gary Spero
+AMER,SMB,NAE,NAE East,NAMER SMB NAE East FL 2,Hunter,Bella Yaggie,AMER - SMB NAE East,FALSE,,TBH - NAE East,AMER - SMB Mngr NAE East,Taylor Plemons,,Amanda Murrell,Iseult McMahon,,Joey Fargiorgio,Alex Gish,Gary Spero
+AMER,SMB,NAE,NAE East,NAMER SMB NAE East MA,Hunter,Dominic Boese,AMER - SMB NAE East,FALSE,,TBH - NAE East,AMER - SMB Mngr NAE East,Megan Yanez,,Amanda Murrell,Iseult McMahon,,Joey Fargiorgio,Alex Gish,Gary Spero
+AMER,SMB,NAE,NAE East,"NAMER SMB NAE East ME, NH, PA, RI, VT",Hunter,Chuk Chukwuka,AMER - SMB NAE East,FALSE,,TBH - NAE East,AMER - SMB Mngr NAE East,Jake Ebbert,,Amanda Murrell,Iseult McMahon,,Joey Fargiorgio,Alex Gish,Gary Spero
+AMER,SMB,NAE,NAE East,"NAMER SMB NAE East NC, VA, WV",Hunter,Brandon Alt,AMER - SMB NAE East,FALSE,,TBH - NAE East,AMER - SMB Mngr NAE East,Sam Salomon,,Amanda Murrell,Iseult McMahon,,Joey Fargiorgio,Alex Gish,Gary Spero
+AMER,SMB,NAE,NAE East,NAMER SMB NAE East NY 1,Hunter,Reggie Douglas,AMER - SMB NAE East,FALSE,,TBH - NAE East,AMER - SMB Mngr NAE East,Taylor Plemons,,Amanda Murrell,Iseult McMahon,,Joey Fargiorgio,Alex Gish,Gary Spero
+AMER,SMB,NAE,NAE East,NAMER SMB NAE East NY 2,Hunter,Chris Dicso,AMER - SMB NAE East,FALSE,,TBH - NAE East,AMER - SMB Mngr NAE East,Megan Yanez,,Amanda Murrell,Iseult McMahon,,Joey Fargiorgio,Alex Gish,Gary Spero
+AMER,SMB,NAE,NAE West,NAMER SMB NAE West CA 1,Hunter,Courtney Day,AMER - SMB NAE West,FALSE,,Zack Gatlin,AMER - SMB Mngr NAE West,Matt Norman,,Nicole Toboni,Samantha Greco,,Joey Fargiorgio,Alex Gish,Gary Spero
+AMER,SMB,NAE,NAE West,NAMER SMB NAE West CA 2,Hunter,Dillon McCrea,AMER - SMB NAE West,FALSE,,Zack Gatlin,AMER - SMB Mngr NAE West,Matt Norman,,Nicole Toboni,Samantha Greco,,Joey Fargiorgio,Alex Gish,Gary Spero
+AMER,SMB,NAE,NAE West,NAMER SMB NAE West CA 3,Hunter,Greg Bach,AMER - SMB NAE West,FALSE,,Zack Gatlin,AMER - SMB Mngr NAE West,Chris Rocco,,Nicole Toboni,Samantha Greco,,Joey Fargiorgio,Alex Gish,Gary Spero
+AMER,SMB,NAE,NAE West,NAMER SMB NAE West CA 4,Hunter,Eric Fitz,AMER - SMB NAE West,FALSE,,Zack Gatlin,AMER - SMB Mngr NAE West,Matt Norman,,Nicole Toboni,Samantha Greco,,Joey Fargiorgio,Alex Gish,Gary Spero
+AMER,SMB,NAE,NAE West,NAMER SMB NAE West CA 5,Hunter,Josh Larsen,AMER - SMB NAE West,FALSE,,Zack Gatlin,AMER - SMB Mngr NAE West,Chris Rocco,,Nicole Toboni,Samantha Greco,,Joey Fargiorgio,Alex Gish,Gary Spero
+AMER,SMB,NAE,NAE West,NAMER SMB NAE West CA 6,Hunter,Amanda Baran,AMER - SMB NAE West,FALSE,,Zack Gatlin,AMER - SMB Mngr NAE West,Savannah Cerretani,,Nicole Toboni,Samantha Greco,,Joey Fargiorgio,Alex Gish,Gary Spero
+AMER,SMB,NAE,NAE West,"NAMER SMB NAE West CA, AK, HI 7",Hunter,Tate Whitney,AMER - SMB NAE West,FALSE,,Zack Gatlin,AMER - SMB Mngr NAE West,Chris Rocco,,Nicole Toboni,Samantha Greco,,Joey Fargiorgio,Alex Gish,Gary Spero
+AMER,SMB,NAE,NAE West,NAMER SMB NAE West Canada,Hunter,Khanh Tran,AMER - SMB NAE West,FALSE,,Zack Gatlin,AMER - SMB Mngr NAE West,Savannah Cerretani,,Nicole Toboni,Samantha Greco,,Joey Fargiorgio,Alex Gish,Gary Spero
+AMER,SMB,NAE,NAE West,"NAMER SMB NAE West OR, WA",Hunter,Walker Subbotin,AMER - SMB NAE West,FALSE,,Zack Gatlin,AMER - SMB Mngr NAE West,Savannah Cerretani,,Nicole Toboni,Samantha Greco,,Joey Fargiorgio,Alex Gish,Gary Spero`;
+
+        let allData = [];
+        let filteredData = [];
+
+        function parseCSV(csv) {
+            const lines = csv.trim().split('\n');
+
+            // Parse a single CSV line, handling quoted fields with commas
+            function parseLine(line) {
+                const result = [];
+                let current = '';
+                let inQuotes = false;
+
+                for (let i = 0; i < line.length; i++) {
+                    const char = line[i];
+                    const nextChar = line[i + 1];
+
+                    if (char === '"') {
+                        if (inQuotes && nextChar === '"') {
+                            current += '"';
+                            i++; // Skip next quote
+                        } else {
+                            inQuotes = !inQuotes;
+                        }
+                    } else if (char === ',' && !inQuotes) {
+                        result.push(current);
+                        current = '';
+                    } else {
+                        current += char;
+                    }
+                }
+                result.push(current);
+                return result;
+            }
+
+            const headers = parseLine(lines[0]).map(h => h.trim());
+            const data = [];
+
+            for (let i = 1; i < lines.length; i++) {
+                const values = parseLine(lines[i]);
+                if (values[0] && values[0].trim()) { // Skip empty rows
+                    const row = {};
+                    headers.forEach((header, index) => {
+                        row[header] = values[index] ? values[index].trim() : '';
+                    });
+                    data.push(row);
+                }
+            }
+
+            return data;
+        }
+
+        function renderTable(data) {
+            const container = document.getElementById('resultsContainer');
+
+            if (data.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                        <div>No results found</div>
+                    </div>
+                `;
+                return;
+            }
+
+            // Group by Manager Team
+            const grouped = {};
+            data.forEach(row => {
+                const team = row['Mgr Team (in SFDC)'] || 'Other';
+                if (!grouped[team]) {
+                    grouped[team] = [];
+                }
+                grouped[team].push(row);
+            });
+
+            // Sort teams
+            const sortedTeams = Object.keys(grouped).sort();
+
+            container.innerHTML = sortedTeams.map(team => {
+                const teamData = grouped[team];
+                const firstRow = teamData[0];
+                const type = firstRow['Hunter / Farmer / Hybrid (Pod_Name__c)'] || '';
+                const typeClass = type === 'Hunter' ? 'badge-hunter' :
+                                  type === 'Farmer' ? 'badge-farmer' : 'badge-hybrid';
+
+                const managerName = (() => {
+                    const mgr = firstRow['AE Manager'] || 'TBH';
+                    return /^R\d+$/.test(mgr.trim()) ? 'TBH' : mgr;
+                })();
+
+                return `
+                    <div class="team-card">
+                        <div class="team-header">
+                            <div class="team-title">Manager: ${managerName}</div>
+                            <span class="team-count">${teamData.length} ter.</span>
+                            <span class="badge ${typeClass}">${type}</span>
+                            <div class="team-meta">
+                                <div class="team-meta-item">
+                                    <span class="team-meta-label">Team</span>
+                                    <span>${team}</span>
+                                </div>
+                                ${firstRow['AI AE Name'] ? `
+                                <div class="team-meta-item">
+                                    <span class="team-meta-label">AI</span>
+                                    <span>${/^R\d+$/.test((firstRow['AI AE Name'] || '').trim()) ? 'TBH' : firstRow['AI AE Name']}</span>
+                                </div>
+                                ` : ''}
+                                ${firstRow['CC AE Name'] ? `
+                                <div class="team-meta-item">
+                                    <span class="team-meta-label">CC</span>
+                                    <span>${/^R\d+$/.test((firstRow['CC AE Name'] || '').trim()) ? 'TBH' : firstRow['CC AE Name']}</span>
+                                </div>
+                                ` : ''}
+                            </div>
+                        </div>
+                        <div class="team-content">
+                            <div class="ae-list-header">
+                                <div>AE</div>
+                                <div>TERRITORY</div>
+                                <div>NEW BUSINESS BDR</div>
+                                <div>CUSTOMER BASE BDR</div>
+                                <div>BDR MANAGER</div>
+                            </div>
+                            <ul class="ae-list">
+                            ${teamData.map(row => {
+                                let aeName = row['AE Name'] || 'TBH';
+                                if (/^R\d+$/.test(aeName.trim())) {
+                                    aeName = 'TBH';
+                                }
+
+                                const isCoverage = row['Coverage?'] === 'TRUE';
+                                const coverageAE = row['Coverage AE'] || '';
+                                const territory = row['Territory Name (for SFDC)'] || '';
+
+                                // Handle BDR Manager display
+                                const bdrManager = row['BDR Manager'] || '—';
+                                let bdrManagerDisplay = '';
+                                if (bdrManager.includes(',')) {
+                                    const managers = bdrManager.split(',').map(m => m.trim());
+                                    bdrManagerDisplay = `
+                                        <div>${managers[0]} (NB)</div>
+                                        <div>${managers[1]} (CB)</div>
+                                    `;
+                                } else {
+                                    bdrManagerDisplay = bdrManager;
+                                }
+
+                                return `
+                                    <li class="ae-item">
+                                        <div class="ae-name-wrapper">
+                                            <div class="ae-name">${aeName}</div>
+                                            ${isCoverage ? `<div class="coverage-indent"><span class="badge coverage-badge">Coverage - ${coverageAE}</span></div>` : ''}
+                                        </div>
+                                        <div class="territory-name">${territory}</div>
+                                        <div class="bdr-info">
+                                            ${row['New Business/Hybrid BDR'] || '—'}
+                                        </div>
+                                        <div class="bdr-info">
+                                            ${row['Expansion BDR'] || '—'}
+                                        </div>
+                                        <div class="bdr-info">
+                                            ${bdrManagerDisplay}
+                                        </div>
+                                    </li>
+                                `;
+                            }).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+
+        function populateFilters() {
+            const regions = [...new Set(allData.map(r => r['Region']))].filter(Boolean).sort();
+            const segments = [...new Set(allData.map(r => r['Market Segment']))].filter(Boolean).sort();
+            const dirTeams = [...new Set(allData.map(r => r['Dir Team (in SFDC)']))].filter(Boolean).sort();
+
+            const regionFilter = document.getElementById('regionFilter');
+            const segmentFilter = document.getElementById('segmentFilter');
+            const dirTeamFilter = document.getElementById('dirTeamFilter');
+
+            regions.forEach(region => {
+                const option = document.createElement('option');
+                option.value = region;
+                option.textContent = region;
+                regionFilter.appendChild(option);
+            });
+
+            segments.forEach(segment => {
+                const option = document.createElement('option');
+                option.value = segment;
+                option.textContent = segment;
+                segmentFilter.appendChild(option);
+            });
+
+            dirTeams.forEach(dirTeam => {
+                const option = document.createElement('option');
+                option.value = dirTeam;
+                option.textContent = dirTeam;
+                dirTeamFilter.appendChild(option);
+            });
+        }
+
+        function filterData() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const regionFilter = document.getElementById('regionFilter').value;
+            const segmentFilter = document.getElementById('segmentFilter').value;
+            const dirTeamFilter = document.getElementById('dirTeamFilter').value;
+            const typeFilter = document.getElementById('typeFilter').value;
+
+            filteredData = allData.filter(row => {
+                const matchesSearch = !searchTerm ||
+                    Object.values(row).some(val =>
+                        val.toLowerCase().includes(searchTerm)
+                    );
+
+                const matchesRegion = !regionFilter || row['Region'] === regionFilter;
+                const matchesSegment = !segmentFilter || row['Market Segment'] === segmentFilter;
+                const matchesDirTeam = !dirTeamFilter || row['Dir Team (in SFDC)'] === dirTeamFilter;
+                const matchesType = !typeFilter || row['Hunter / Farmer / Hybrid (Pod_Name__c)'] === typeFilter;
+
+                return matchesSearch && matchesRegion && matchesSegment && matchesDirTeam && matchesType;
+            });
+
+            renderTable(filteredData);
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            allData = parseCSV(csvData);
+            filteredData = allData;
+
+            populateFilters();
+            renderTable(filteredData);
+
+            // Event listeners
+            document.getElementById('searchInput').addEventListener('input', filterData);
+            document.getElementById('regionFilter').addEventListener('change', filterData);
+            document.getElementById('segmentFilter').addEventListener('change', filterData);
+            document.getElementById('dirTeamFilter').addEventListener('change', filterData);
+            document.getElementById('typeFilter').addEventListener('change', filterData);
+        });
+    </script>
+</body>
+</html>
